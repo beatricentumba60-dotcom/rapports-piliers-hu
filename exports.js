@@ -201,6 +201,7 @@
     function couleurs(coul, n) { return [coul].concat(PAL.filter(function (c) { return c !== coul; })).slice(0, Math.max(1, n)); }
     function z0(v) { return v == null ? 0 : Math.round(v * 10) / 10; }
     function court(t, n) { t = String(t); return t.length > n ? t.slice(0, n - 1) + '…' : t; }
+    // Étiquettes : nombres entiers sans séparateur (pas de virgule) ; seuls les pourcentages gardent une décimale.
     // Barres (verticales par défaut). series : [{ name, labels, values }]
     function barres(s, series, coul, o) {
       o = o || {};
@@ -210,9 +211,9 @@
         barDir: o.horiz ? 'bar' : 'col', barGrouping: 'clustered', barGapWidthPct: n > 1 ? 40 : 70,
         chartColors: n > 1 ? couleurs(coul, n) : [coul],
         catAxisLabelFontFace: 'Arial', catAxisLabelFontSize: o.fsCat || (nCat > 10 ? 9 : 11), catAxisLabelColor: '33414D', catAxisOrientation: o.horiz ? 'maxMin' : 'minMax',
-        valAxisLabelFontFace: 'Arial', valAxisLabelFontSize: 9, valAxisLabelColor: GRIS, valAxisLabelFormatCode: o.pct ? '0"%"' : '#,##0',
+        valAxisLabelFontFace: 'Arial', valAxisLabelFontSize: 9, valAxisLabelColor: GRIS, valAxisLabelFormatCode: o.pct ? '0"%"' : '0',
         valGridLine: { color: 'E3E8EB', size: 0.5 }, catGridLine: { style: 'none' },
-        showValue: true, dataLabelFontFace: 'Arial', dataLabelFontSize: n > 2 ? 8 : 10, dataLabelColor: '16212B', dataLabelFormatCode: o.pct ? '0.0"%"' : '#,##0.#',
+        showValue: true, dataLabelFontFace: 'Arial', dataLabelFontSize: n > 2 ? 8 : 10, dataLabelColor: '16212B', dataLabelFormatCode: o.pct ? '0.0"%"' : '0',
         dataLabelPosition: 'outEnd',
         showLegend: n > 1, legendPos: 'b', legendFontFace: 'Arial', legendFontSize: 11,
         showTitle: !!o.titre, title: o.titre || '', titleFontFace: 'Arial', titleFontSize: 13, titleColor: GRIS
@@ -224,9 +225,9 @@
         x: o.x || 0.4, y: o.y || 1.45, w: o.w || W - 0.8, h: o.h || H - 2.05,
         chartColors: couleurs(coul, series.length), lineSize: 2.5, lineDataSymbol: 'circle', lineDataSymbolSize: 7,
         catAxisLabelFontFace: 'Arial', catAxisLabelFontSize: 10, catAxisLabelColor: '33414D',
-        valAxisLabelFontFace: 'Arial', valAxisLabelFontSize: 9, valAxisLabelColor: GRIS, valAxisLabelFormatCode: '#,##0',
+        valAxisLabelFontFace: 'Arial', valAxisLabelFontSize: 9, valAxisLabelColor: GRIS, valAxisLabelFormatCode: '0',
         valGridLine: { color: 'E3E8EB', size: 0.5 }, catGridLine: { style: 'none' },
-        showValue: series.length === 1, dataLabelFontSize: 9, dataLabelPosition: 't',
+        showValue: series.length === 1, dataLabelFormatCode: '0', dataLabelFontSize: 9, dataLabelPosition: 't',
         showLegend: true, legendPos: 'b', legendFontFace: 'Arial', legendFontSize: 11
       });
     }
@@ -239,8 +240,8 @@
         var x = 0.4 + (i % nc) * (w + gap), y = y0 + Math.floor(i / nc) * (h + gap), ser = [{ name: g.titre, labels: g.labels, values: g.values }];
         var opt = { x: x, y: y, w: w, h: h, titre: court(g.titre, 60) };
         if (o.line) s.addChart(P.ChartType.line, ser, { x: x, y: y, w: w, h: h, chartColors: [couleurs(coul, 4)[i % 4]], lineSize: 2.5, lineDataSymbol: 'circle', lineDataSymbolSize: 6,
-          catAxisLabelFontFace: 'Arial', catAxisLabelFontSize: 8, catAxisLabelColor: '33414D', valAxisLabelFontFace: 'Arial', valAxisLabelFontSize: 8, valAxisLabelColor: GRIS, valAxisLabelFormatCode: '#,##0', valAxisMinVal: 0,
-          valGridLine: { color: 'E3E8EB', size: 0.5 }, catGridLine: { style: 'none' }, showValue: g.labels.length <= 14, dataLabelFontSize: 8, dataLabelPosition: 't',
+          catAxisLabelFontFace: 'Arial', catAxisLabelFontSize: 8, catAxisLabelColor: '33414D', valAxisLabelFontFace: 'Arial', valAxisLabelFontSize: 8, valAxisLabelColor: GRIS, valAxisLabelFormatCode: '0', valAxisMinVal: 0,
+          valGridLine: { color: 'E3E8EB', size: 0.5 }, catGridLine: { style: 'none' }, showValue: g.labels.length <= 14, dataLabelFormatCode: '0', dataLabelFontSize: 8, dataLabelPosition: 't',
           showLegend: false, showTitle: true, title: court(g.titre, 60), titleFontFace: 'Arial', titleFontSize: 12, titleColor: '33414D' });
         else barres(s, ser, couleurs(coul, 4)[o.uneCouleur ? 0 : i % 4], Object.assign(opt, { fsCat: g.labels.length > 8 ? 8 : 10, horiz: o.horiz }));
       });

@@ -156,7 +156,7 @@
         { id: 'eds_al', lib: 'Alertes EDS', f: function (v) { return s(v('eds_al_h'), v('eds_al_f')) || null; }, cle: true },
         { id: 'p_ring', lib: 'Taux d’ouverture des rings', pct: true, f: function (v) { return r(v('ac.ring.dec'), v('ac.ring.cib')); }, cle: true },
         { id: 'p_men', lib: '% ménages décontaminés', pct: true, f: function (v) { return r(v('ac.men.dec'), v('ac.men.cib')); } },
-        { id: 'p_eds', lib: '% alertes EDS réalisées', pct: true, f: function (v) { return r(v('eds_real'), s(v('eds_al_h'), v('eds_al_f'))); } }
+        { id: 'p_eds', lib: '% EDS réalisés', pct: true, f: function (v) { return r(v('eds_real'), s(v('eds_al_h'), v('eds_al_f'))); } }
       ]
     },
     {
