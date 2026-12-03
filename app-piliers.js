@@ -102,7 +102,7 @@
       leg.addEventListener('input', function () { ph.legende = leg.value; state.sale = true; });
       var img = el('img', { alt: '' }); urlPhoto(ph.id).then(function (u) { if (u) img.src = u; });
       var act = el('select', { cls: 'act', 'aria-label': 'Activité correspondante' });
-      act.addEventListener('change', function () { ph.activite = act.value; state.sale = true; });
+      act.addEventListener('change', function () { ph.activite = act.value; state.sale = true; if (act.value) act.classList.remove('err'); });
       host.append(el('div', { cls: 'ph' }, [img, act, leg, el('button', { cls: 'del', type: 'button', 'aria-label': 'Retirer la photo', text: '×', onclick: function () { state.photos.splice(i, 1); state.sale = true; dessinerPhotos(); } })]));
     });
     majActivitesPhotos();
@@ -516,6 +516,22 @@
     if ($$('#f-sections input.num.err').length) { toast('Corrigez les valeurs en rouge (nombres positifs uniquement).'); $('#f-sections input.num.err').focus(); return; }
     if (!d.depart && $('#f-zone').value !== D.PROVINCE && (p.entete || []).some(function (c) { return !d.entete[c[0]]; })) { toast('Indiquez : ' + p.entete.map(function (c) { return c[1]; }).join(', ') + '.'); return; }
     if (!Object.keys(d.valeurs).length && !Object.keys(d.textes).length && !Object.keys(d.listes).length && !(d.photos || []).length) { toast('Le rapport est vide.'); return; }
+    // Envoi : chaque photo doit être rattachée à une des activités réalisées (sinon elle part en « autres photos » dans le PowerPoint)
+    if (envoyer && (state.photos || []).length) {
+      var taR = $('#t-realisees'), LR = A.activites(taR ? taR.value : '');
+      var selR = $$('#f-photos select.act'), sansAct = [];
+      state.photos.forEach(function (ph, i) {
+        var ok = !!ph.activite && LR.indexOf(ph.activite) >= 0;
+        if (selR[i]) selR[i].classList.toggle('err', !ok);
+        if (!ok) sansAct.push(i + 1);
+      });
+      if (sansAct.length) {
+        toast(!LR.length ? 'Saisissez d’abord les activités réalisées, puis choisissez l’activité de chaque photo.'
+          : 'Choisissez l’activité correspondante pour ' + (sansAct.length > 1 ? 'les photos n° ' + sansAct.join(', ') : 'la photo n° ' + sansAct[0]) + ' avant l’envoi.', 6000);
+        var s0 = selR[sansAct[0] - 1]; if (s0) { s0.scrollIntoView({ behavior: 'smooth', block: 'center' }); s0.focus(); }
+        return;
+      }
+    }
     var ex = state.courant, r = {
       id: ex ? ex.id : uid(), pilier: p.id, date: $('#f-date').value, zone: $('#f-zone').value,
       auteur: ex && ex.auteur ? ex.auteur : (state.reglages.auteur || ''), maj: maintenant(), donnees: d,
