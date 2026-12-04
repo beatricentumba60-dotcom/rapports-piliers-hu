@@ -184,10 +184,13 @@
       s.addTable(rows, { x: 0.4, y: opts.y || 1.45, w: W - 0.8, colW: opts.colW || [wl].concat(Array(Math.max(0, nb - 1)).fill(wr)), fontFace: 'Arial', fontSize: fs,
         border: { type: 'solid', pt: 0.5, color: 'D5DCE1' }, autoPage: true, autoPageRepeatHeader: true, autoPageLineWeight: 0, autoPageCharWeight: 0, newSlideStartY: 1.0 });
     }
-    function puces(s, items, y, h, x, w) {
+    // Liste numérotée : seulement des chiffres (1. 2. 3.), sans puce « • ».
+    // debut : numéro de départ - 1 (suite de la numérotation sur la diapositive suivante).
+    function puces(s, items, y, h, x, w, debut) {
       var runs = [];
-      items.forEach(function (it) {
-        runs.push({ text: it[0], options: { bold: true, bullet: true, breakLine: false } });
+      items.forEach(function (it, k) {
+        var tete = /^\s*\d+\.\s/.test(it[0]) ? it[0] : ((debut || 0) + k + 1) + '. ' + it[0];
+        runs.push({ text: tete, options: { bold: true, bullet: false, breakLine: false } });
         runs.push({ text: it[1], options: { breakLine: true } });
       });
       s.addText(runs.length ? runs : [{ text: 'RAS' }], { x: x || 0.5, y: y || 1.45, w: w || W - 1, h: h || H - 2.1, fontFace: 'Arial', fontSize: 13, color: '16212B', valign: 'top', paraSpaceAfter: 6, fit: 'shrink' });
@@ -421,7 +424,7 @@
           var it = [];
           sec.textes.forEach(function (t) { A.textes(R, t[0]).forEach(function (x) { it.push([(avecZone ? x.zone : '') + (sec.textes.length > 1 ? (avecZone ? ' – ' : '') + t[1] : '') + (avecZone || sec.textes.length > 1 ? ' : ' : ''), String(x.t).replace(/\s*\n\s*/g, ' ; ')]); }); });
           if (!it.length) return;
-          morceaux(it, 10).forEach(function (part) { puces(nouvelle(p.court + ' – ' + sec.titre, coul), part); });
+          morceaux(it, 10).forEach(function (part, i) { puces(nouvelle(p.court + ' – ' + sec.titre, coul), part, null, null, null, null, i * 10); });
         }
       });
       // Indicateurs calculés : pourcentages en graphique, autres en chiffres
