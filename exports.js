@@ -140,13 +140,52 @@
       return new Promise(function (res) { var fr = new FileReader(); fr.onload = function () { res(fr.result); }; fr.onerror = function () { res(null); }; fr.readAsDataURL(b); });
     }).catch(function () { return null; });
   }
+  /* Photos : le fichier d'origine est intégré tel quel (aucune recompression). On lit seulement
+     ses dimensions et son orientation EXIF pour le placer sans déformation : PowerPoint affiche les
+     pixels bruts sans tenir compte de l'orientation enregistrée par l'appareil photo. */
+  function lireEntete(data) {
+    var m = /^data:image\/(jpeg|jpg|png)[^,]*;base64,/i.exec(data || ''); if (!m) return null;
+    var b64 = data.slice(m[0].length, m[0].length + 400000); b64 = b64.slice(0, b64.length - b64.length % 4);
+    var s; try { s = atob(b64); } catch (e) { return null; }
+    var u = function (i) { return s.charCodeAt(i) & 255; };
+    if (/png/i.test(m[1])) return s.length > 24 ? { w: u(16) * 16777216 + u(17) * 65536 + u(18) * 256 + u(19), h: u(20) * 16777216 + u(21) * 65536 + u(22) * 256 + u(23), o: 1 } : null;
+    if (u(0) !== 0xFF || u(1) !== 0xD8) return null;
+    var i = 2, o = 1;
+    while (i + 9 < s.length) {
+      if (u(i) !== 0xFF) return null;
+      var mk = u(i + 1), len = u(i + 2) * 256 + u(i + 3);
+      if (mk === 0xE1 && s.substr(i + 4, 4) === 'Exif') {
+        var t = i + 10, le = s.substr(t, 2) === 'II';
+        var r16 = function (p) { return le ? u(p) + u(p + 1) * 256 : u(p) * 256 + u(p + 1); };
+        var r32 = function (p) { return le ? u(p) + u(p + 1) * 256 + u(p + 2) * 65536 + u(p + 3) * 16777216 : u(p) * 16777216 + u(p + 1) * 65536 + u(p + 2) * 256 + u(p + 3); };
+        var ifd = t + r32(t + 4), n = ifd + 2 < s.length ? r16(ifd) : 0;
+        for (var k = 0; k < n; k++) { var e = ifd + 2 + k * 12; if (e + 10 > s.length) break; if (r16(e) === 0x0112) { var v = r16(e + 8); if (v >= 1 && v <= 8) o = v; break; } }
+      }
+      // SOF (C0–CF sauf C4, C8, CC) : hauteur et largeur des pixels enregistrés
+      if (mk >= 0xC0 && mk <= 0xCF && mk !== 0xC4 && mk !== 0xC8 && mk !== 0xCC) return { w: u(i + 7) * 256 + u(i + 8), h: u(i + 5) * 256 + u(i + 6), o: o };
+      if (mk === 0xDA) return null;
+      i += 2 + len;
+    }
+    return null;
+  }
+  function infoPhoto(data) {
+    var e = lireEntete(data);
+    if (e && e.w && e.h) return Promise.resolve({ data: data, w: e.w, h: e.h, o: e.o });
+    // Autre cas : dimensions lues par le navigateur (orientation déjà appliquée)
+    return new Promise(function (res) {
+      var img = new Image();
+      img.onload = function () { res({ data: data, w: img.naturalWidth, h: img.naturalHeight, o: 1 }); };
+      img.onerror = function () { res({ data: data, w: 0, h: 0, o: 1 }); };
+      img.src = data;
+    });
+  }
   function diapos(rapports, f, chargerPhoto) {
     // Photos des rapports retenus (60 au plus), chargées avant la construction de la présentation
     var ids = [];
     filtrer(rapports, f).forEach(function (r) { if (!f.pilier || r.pilier === f.pilier) ((r.donnees || {}).photos || []).forEach(function (x) { ids.push(x.id); }); });
     ids = ids.slice(0, 60);
     var photos = {};
-    var pr = chargerPhoto ? ids.reduce(function (p, id) { return p.then(function () { return chargerPhoto(id).then(function (d) { if (d) photos[id] = d; }, function () { /* absente */ }); }); }, Promise.resolve()) : Promise.resolve();
+    var pr = chargerPhoto ? ids.reduce(function (p, id) { return p.then(function () { return chargerPhoto(id).then(function (d) { return d ? infoPhoto(d).then(function (i) { photos[id] = i; }) : null; }, function () { /* absente */ }); }); }, Promise.resolve()) : Promise.resolve();
     return pr.then(function () { return Promise.all([chargerEmbleme('entete-officiel.png'), chargerEmbleme('embleme-petit.png'), chargerEmbleme('diapo-merci.jpg')]); })
       .then(function (e) { return diapos_(rapports, f, e[0], e[1], photos, e[2]); });
   }
@@ -272,9 +311,21 @@
     }
 
     /* Activités réalisées : chaque activité avec ses photos sur la même diapositive */
+    // Photo entière dans le cadre, proportions d'origine respectées (ni étirée, ni rognée), centrée
     function photoSur(s, x, x0, y0, w, h) {
       s.addShape(P.ShapeType.rect, { x: x0, y: y0, w: w, h: h, fill: { color: 'F1F4F5' }, line: { color: 'F1F4F5' } });
-      s.addImage({ data: x.data, x: x0, y: y0, w: w, h: h, sizing: { type: 'contain', w: w, h: h } });
+      var o = x.o || 1, quart = o >= 5 && o <= 8;                    // 5 à 8 : photo prise téléphone tourné
+      var pw = quart ? x.h : x.w, ph = quart ? x.w : x.h;             // dimensions telles qu'affichées
+      var a = pw && ph ? pw / ph : w / h, fw = w, fh = w / a;
+      if (fh > h) { fh = h; fw = h * a; }
+      var iw = quart ? fh : fw, ih = quart ? fw : fh;                 // cadre de l'image avant rotation
+      var opt = { data: x.data, x: x0 + w / 2 - iw / 2, y: y0 + h / 2 - ih / 2, w: iw, h: ih };
+      if (o === 3 || o === 4) opt.rotate = 180;
+      else if (o === 6 || o === 7) opt.rotate = 90;
+      else if (o === 5 || o === 8) opt.rotate = 270;
+      if (o === 2 || o === 4 || o === 5 || o === 7) opt.flipH = true;
+      if (o === 4) { delete opt.flipH; opt.rotate = 0; opt.flipV = true; }
+      s.addImage(opt);
       if (x.legende) s.addText(x.legende, { x: x0, y: y0 + h + 0.05, w: w, h: 0.4, fontFace: 'Arial', fontSize: 11, color: GRIS, italic: true, align: 'center', valign: 'top', fit: 'shrink' });
     }
     function activitesRealisees(p, coul, R, avecZone) {
@@ -284,7 +335,7 @@
         A.activites(((r.donnees || {}).textes || {}).realisees).forEach(function (a) { var o = { t: pre + a, brut: a, ph: [] }; act.push(o); mien.push(o); });
         ((r.donnees || {}).photos || []).forEach(function (x) {
           if (!photos[x.id]) return;
-          var o = { data: photos[x.id], legende: [avecZone ? r.zone : '', x.legende || ''].filter(Boolean).join(' – ') }, cible = null;
+          var o = Object.assign({}, photos[x.id], { legende: [avecZone ? r.zone : '', x.legende || ''].filter(Boolean).join(' – ') }), cible = null;
           mien.forEach(function (a) { if (!cible && x.activite && a.brut === x.activite) cible = a; });
           (cible ? cible.ph : libres).push(o);
         });

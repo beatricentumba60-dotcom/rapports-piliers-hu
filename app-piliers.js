@@ -52,15 +52,23 @@
 
   /* ---------- Photos des activités ---------- */
   var MAX_PHOTOS = 6, urls = {};
-  // Réduction sur le téléphone : 1280 px au plus, JPEG ~ 150–250 Ko
-  function reduire(file) {
+  // Photo gardée telle quelle : le fichier original (JPEG ou PNG) n'est ni réduit, ni recompressé, ni recadré.
+  // Seuls les formats que PowerPoint ne sait pas afficher (HEIC, WebP…) sont convertis en JPEG pleine taille.
+  var MAX_OCTETS = 20 * 1024 * 1024;
+  function preparer(file) {
     return new Promise(function (res, rej) {
+      if (file.size > MAX_OCTETS) { rej(new Error('« ' + (file.name || 'photo') + ' » dépasse 20 Mo')); return; }
       var u = URL.createObjectURL(file), img = new Image();
       img.onload = function () {
-        var k = Math.min(1, 1280 / Math.max(img.naturalWidth, img.naturalHeight)), c = document.createElement('canvas');
-        c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
-        c.getContext('2d').drawImage(img, 0, 0, c.width, c.height); URL.revokeObjectURL(u);
-        c.toBlob(function (b) { b ? res(b) : rej(new Error('photo illisible')); }, 'image/jpeg', 0.72);
+        var type = (file.type || '').toLowerCase(), nom = (file.name || '').toLowerCase();
+        if (/^image\/(jpeg|jpg|pjpeg|png)$/.test(type) || (!type && /\.(jpe?g|png)$/.test(nom))) {
+          URL.revokeObjectURL(u);
+          res(new Blob([file], { type: /png/.test(type) || /\.png$/.test(nom) ? 'image/png' : 'image/jpeg' })); // octets d'origine
+          return;
+        }
+        var c = document.createElement('canvas'); c.width = img.naturalWidth; c.height = img.naturalHeight;
+        c.getContext('2d').drawImage(img, 0, 0); URL.revokeObjectURL(u);
+        c.toBlob(function (b) { b ? res(b) : rej(new Error('photo illisible')); }, 'image/jpeg', 0.95);
       };
       img.onerror = function () { URL.revokeObjectURL(u); rej(new Error('fichier non reconnu comme image')); };
       img.src = u;
@@ -125,7 +133,7 @@
     if (!L.length) { toast('Au plus ' + MAX_PHOTOS + ' photos par rapport.'); return; }
     busy(true, 'Préparation des photos…');
     L.reduce(function (pr, f) {
-      return pr.then(function () { return reduire(f); }).then(function (b) {
+      return pr.then(function () { return preparer(f); }).then(function (b) {
         var id = 'p' + Date.now().toString(36) + Math.random().toString(36).slice(2, 7);
         state.photosNouvelles[id] = b; state.photos.push({ id: id, legende: '' }); state.sale = true;
       });
