@@ -202,19 +202,19 @@
       var s = P.addSlide();
       s.background = { color: 'FFFFFF' };
       s.addShape(P.ShapeType.rect, { x: 0, y: 0, w: W, h: 0.85, fill: { color: couleur || ENCRE }, line: { color: couleur || ENCRE } });
-      s.addText(titre, { x: 0.4, y: 0.1, w: W - 3.2, h: 0.65, fontFace: 'Arial', fontSize: 22, bold: true, color: 'FFFFFF', valign: 'middle', fit: 'shrink' });
-      s.addText(lieu ? lieu + '\n' + periode : periode, { x: W - 2.9, y: 0.1, w: 2.6, h: 0.65, fontFace: 'Arial', fontSize: 10, color: 'FFFFFF', align: 'right', valign: 'middle' });
-      if (sousTitre) s.addText(sousTitre, { x: 0.4, y: 0.95, w: W - 0.8, h: 0.4, fontFace: 'Arial', fontSize: 13, color: GRIS, italic: true });
+      s.addText(titre, { x: 0.4, y: 0.1, w: W - 3.2, h: 0.65, fontFace: 'Arial', fontSize: 26, bold: true, color: 'FFFFFF', valign: 'middle', fit: 'shrink' });
+      s.addText(lieu ? lieu + '\n' + periode : periode, { x: W - 2.9, y: 0.1, w: 2.6, h: 0.65, fontFace: 'Arial', fontSize: 12, color: 'FFFFFF', align: 'right', valign: 'middle' });
+      if (sousTitre) s.addText(sousTitre, { x: 0.4, y: 0.95, w: W - 0.8, h: 0.4, fontFace: 'Arial', fontSize: 15, color: GRIS, italic: true });
       // Filet tricolore sous le bandeau, comme l'en-tête officiel
       [OFF.bleu, OFF.rougeL, OFF.jaune].forEach(function (c, i) { s.addShape(P.ShapeType.rect, { x: i * W / 3, y: 0.85, w: W / 3, h: 0.05, fill: { color: c }, line: { color: c } }); });
       if (embPetit) s.addImage({ data: embPetit, x: W - 0.75, y: H - 0.62, w: 0.48, h: 0.45 });
-      s.addText('Task Force Présidentielle Ebola 17 · SGI MVE 17 · Division Provinciale de la santé du Haut-Uele', { x: 0.4, y: H - 0.4, w: W - 1.4, h: 0.3, fontFace: 'Arial', fontSize: 9, color: '8A97A3' });
+      s.addText('Task Force Présidentielle Ebola 17 · SGI MVE 17 · Division Provinciale de la santé du Haut-Uele', { x: 0.4, y: H - 0.4, w: W - 1.4, h: 0.3, fontFace: 'Arial', fontSize: 10, color: '8A97A3' });
       return s;
     }
     function tableau(s, entete, lignes, opts) {
       opts = opts || {};
       var nb = entete.length, wl = opts.wl || Math.min(3.2, (W - 0.8) * 0.3), wr = nb > 1 ? (W - 0.8 - wl) / (nb - 1) : 0;
-      var fs = opts.fs || (nb > 10 ? 9 : nb > 8 ? 10 : nb > 5 ? 12 : 14);
+      var fs = opts.fs ? opts.fs + 2 : (nb > 10 ? 11 : nb > 8 ? 12 : nb > 5 ? 14 : 16);
       var rows = [entete.map(function (h, i) { return { text: String(h), options: { bold: true, color: 'FFFFFF', fill: { color: opts.couleur || ENCRE }, align: i ? 'center' : 'left', valign: 'middle' } }; })]
         .concat(lignes.map(function (l, j) {
           var tot = /^total$/i.test(String(l[0]));
@@ -232,7 +232,7 @@
         runs.push({ text: tete, options: { bold: true, bullet: false, breakLine: false } });
         runs.push({ text: it[1], options: { breakLine: true } });
       });
-      s.addText(runs.length ? runs : [{ text: 'RAS' }], { x: x || 0.5, y: y || 1.45, w: w || W - 1, h: h || H - 2.1, fontFace: 'Arial', fontSize: 13, color: '16212B', valign: 'top', paraSpaceAfter: 6, fit: 'shrink' });
+      s.addText(runs.length ? runs : [{ text: 'RAS' }], { x: x || 0.5, y: y || 1.45, w: w || W - 1, h: h || H - 2.1, fontFace: 'Arial', fontSize: 16, color: '16212B', valign: 'top', paraSpaceAfter: 6, fit: 'shrink' });
     }
     function textesEnPuces(L, multiJours) {
       return L.map(function (t) { return [t.zone + (multiJours ? ' (' + A.fr(t.date) + ')' : '') + ' : ', String(t.t).replace(/\s*\n\s*/g, ' ; ')]; });
@@ -252,13 +252,13 @@
         x: o.x || 0.4, y: o.y || 1.45, w: o.w || W - 0.8, h: o.h || H - 2.05,
         barDir: o.horiz ? 'bar' : 'col', barGrouping: 'clustered', barGapWidthPct: n > 1 ? 40 : 70,
         chartColors: n > 1 ? couleurs(coul, n) : [coul],
-        catAxisLabelFontFace: 'Arial', catAxisLabelFontSize: o.fsCat || (nCat > 10 ? 9 : 11), catAxisLabelColor: '33414D', catAxisOrientation: o.horiz ? 'maxMin' : 'minMax',
-        valAxisLabelFontFace: 'Arial', valAxisLabelFontSize: 9, valAxisLabelColor: GRIS, valAxisLabelFormatCode: o.pct ? '0"%"' : '0',
+        catAxisLabelFontFace: 'Arial', catAxisLabelFontSize: o.fsCat || (nCat > 10 ? 11 : 13), catAxisLabelColor: '33414D', catAxisOrientation: o.horiz ? 'maxMin' : 'minMax',
+        valAxisLabelFontFace: 'Arial', valAxisLabelFontSize: 11, valAxisLabelColor: GRIS, valAxisLabelFormatCode: o.pct ? '0"%"' : '0',
         valGridLine: { color: 'E3E8EB', size: 0.5 }, catGridLine: { style: 'none' },
-        showValue: true, dataLabelFontFace: 'Arial', dataLabelFontSize: n > 2 ? 8 : 10, dataLabelColor: '16212B', dataLabelFormatCode: o.pct ? '0.0"%"' : '0',
+        showValue: true, dataLabelFontFace: 'Arial', dataLabelFontSize: n > 2 ? 10 : 12, dataLabelColor: '16212B', dataLabelFormatCode: o.pct ? '0.0"%"' : '0',
         dataLabelPosition: 'outEnd',
-        showLegend: n > 1, legendPos: 'b', legendFontFace: 'Arial', legendFontSize: 11,
-        showTitle: !!o.titre, title: o.titre || '', titleFontFace: 'Arial', titleFontSize: 13, titleColor: GRIS
+        showLegend: n > 1, legendPos: 'b', legendFontFace: 'Arial', legendFontSize: 13,
+        showTitle: !!o.titre, title: o.titre || '', titleFontFace: 'Arial', titleFontSize: 15, titleColor: GRIS
       });
     }
     function courbes(s, series, coul, o) {
@@ -266,11 +266,11 @@
       s.addChart(P.ChartType.line, series, {
         x: o.x || 0.4, y: o.y || 1.45, w: o.w || W - 0.8, h: o.h || H - 2.05,
         chartColors: couleurs(coul, series.length), lineSize: 2.5, lineDataSymbol: 'circle', lineDataSymbolSize: 7,
-        catAxisLabelFontFace: 'Arial', catAxisLabelFontSize: 10, catAxisLabelColor: '33414D',
-        valAxisLabelFontFace: 'Arial', valAxisLabelFontSize: 9, valAxisLabelColor: GRIS, valAxisLabelFormatCode: '0',
+        catAxisLabelFontFace: 'Arial', catAxisLabelFontSize: 12, catAxisLabelColor: '33414D',
+        valAxisLabelFontFace: 'Arial', valAxisLabelFontSize: 11, valAxisLabelColor: GRIS, valAxisLabelFormatCode: '0',
         valGridLine: { color: 'E3E8EB', size: 0.5 }, catGridLine: { style: 'none' },
-        showValue: series.length === 1, dataLabelFormatCode: '0', dataLabelFontSize: 9, dataLabelPosition: 't',
-        showLegend: true, legendPos: 'b', legendFontFace: 'Arial', legendFontSize: 11
+        showValue: series.length === 1, dataLabelFormatCode: '0', dataLabelFontSize: 11, dataLabelPosition: 't',
+        showLegend: true, legendPos: 'b', legendFontFace: 'Arial', legendFontSize: 13
       });
     }
     // Petits graphiques côte à côte, chacun avec sa propre échelle : [{ titre, labels, values }]
@@ -282,10 +282,10 @@
         var x = 0.4 + (i % nc) * (w + gap), y = y0 + Math.floor(i / nc) * (h + gap), ser = [{ name: g.titre, labels: g.labels, values: g.values }];
         var opt = { x: x, y: y, w: w, h: h, titre: court(g.titre, 60) };
         if (o.line) s.addChart(P.ChartType.line, ser, { x: x, y: y, w: w, h: h, chartColors: [couleurs(coul, 4)[i % 4]], lineSize: 2.5, lineDataSymbol: 'circle', lineDataSymbolSize: 6,
-          catAxisLabelFontFace: 'Arial', catAxisLabelFontSize: 8, catAxisLabelColor: '33414D', valAxisLabelFontFace: 'Arial', valAxisLabelFontSize: 8, valAxisLabelColor: GRIS, valAxisLabelFormatCode: '0', valAxisMinVal: 0,
-          valGridLine: { color: 'E3E8EB', size: 0.5 }, catGridLine: { style: 'none' }, showValue: g.labels.length <= 14, dataLabelFormatCode: '0', dataLabelFontSize: 8, dataLabelPosition: 't',
-          showLegend: false, showTitle: true, title: court(g.titre, 60), titleFontFace: 'Arial', titleFontSize: 12, titleColor: '33414D' });
-        else barres(s, ser, couleurs(coul, 4)[o.uneCouleur ? 0 : i % 4], Object.assign(opt, { fsCat: g.labels.length > 8 ? 8 : 10, horiz: o.horiz }));
+          catAxisLabelFontFace: 'Arial', catAxisLabelFontSize: 10, catAxisLabelColor: '33414D', valAxisLabelFontFace: 'Arial', valAxisLabelFontSize: 10, valAxisLabelColor: GRIS, valAxisLabelFormatCode: '0', valAxisMinVal: 0,
+          valGridLine: { color: 'E3E8EB', size: 0.5 }, catGridLine: { style: 'none' }, showValue: g.labels.length <= 14, dataLabelFormatCode: '0', dataLabelFontSize: 10, dataLabelPosition: 't',
+          showLegend: false, showTitle: true, title: court(g.titre, 60), titleFontFace: 'Arial', titleFontSize: 14, titleColor: '33414D' });
+        else barres(s, ser, couleurs(coul, 4)[o.uneCouleur ? 0 : i % 4], Object.assign(opt, { fsCat: g.labels.length > 8 ? 10 : 12, horiz: o.horiz }));
       });
     }
     // Tuiles de chiffres clés (6 par rangée)
@@ -297,12 +297,12 @@
         rang.forEach(function (k, i) {
           var x = 0.4 + i * (bw + 0.15);
           s.addShape(P.ShapeType.roundRect, { x: x, y: y, w: bw, h: th, fill: { color: 'F1F4F5' }, line: { color: 'F1F4F5' }, rectRadius: 0.08 });
-          s.addText(k[1], { x: x, y: y + 0.05, w: bw, h: 0.6, fontFace: 'Arial', fontSize: 24, bold: true, color: coul, align: 'center' });
-          s.addText(k[0], { x: x + 0.05, y: y + 0.6, w: bw - 0.1, h: 0.5, fontFace: 'Arial', fontSize: 10, color: GRIS, align: 'center', valign: 'top', fit: 'shrink' });
+          s.addText(k[1], { x: x, y: y + 0.05, w: bw, h: 0.6, fontFace: 'Arial', fontSize: 28, bold: true, color: coul, align: 'center' });
+          s.addText(k[0], { x: x + 0.05, y: y + 0.6, w: bw - 0.1, h: 0.5, fontFace: 'Arial', fontSize: 12, color: GRIS, align: 'center', valign: 'top', fit: 'shrink' });
           if (cum) {
             s.addShape(P.ShapeType.line, { x: x + 0.2, y: y + 1.1, w: bw - 0.4, h: 0, line: { color: 'D5DCE1', width: 0.75 } });
             s.addText(k[2] == null ? '' : [{ text: 'Cumul : ', options: { color: GRIS } }, { text: k[2], options: { bold: true, color: '16212B' } }],
-              { x: x, y: y + 1.12, w: bw, h: 0.33, fontFace: 'Arial', fontSize: 12, align: 'center', valign: 'middle', fit: 'shrink' });
+              { x: x, y: y + 1.12, w: bw, h: 0.33, fontFace: 'Arial', fontSize: 14, align: 'center', valign: 'middle', fit: 'shrink' });
           }
         });
       });
@@ -326,7 +326,7 @@
       if (o === 2 || o === 4 || o === 5 || o === 7) opt.flipH = true;
       if (o === 4) { delete opt.flipH; opt.rotate = 0; opt.flipV = true; }
       s.addImage(opt);
-      if (x.legende) s.addText(x.legende, { x: x0, y: y0 + h + 0.05, w: w, h: 0.4, fontFace: 'Arial', fontSize: 11, color: GRIS, italic: true, align: 'center', valign: 'top', fit: 'shrink' });
+      if (x.legende) s.addText(x.legende, { x: x0, y: y0 + h + 0.05, w: w, h: 0.4, fontFace: 'Arial', fontSize: 13, color: GRIS, italic: true, align: 'center', valign: 'top', fit: 'shrink' });
     }
     function activitesRealisees(p, coul, R, avecZone) {
       var act = [], libres = [];
@@ -350,7 +350,7 @@
         vider();
         morceaux(a.ph, 2).forEach(function (deux) {
           var s = nouvelle(titre, coul);
-          s.addText([{ text: (i + 1) + '. ', options: { bold: true, color: coul } }, { text: a.t }], { x: 0.4, y: 1.0, w: W - 0.8, h: 0.75, fontFace: 'Arial', fontSize: 16, color: '16212B', valign: 'middle', fit: 'shrink' });
+          s.addText([{ text: (i + 1) + '. ', options: { bold: true, color: coul } }, { text: a.t }], { x: 0.4, y: 1.0, w: W - 0.8, h: 0.75, fontFace: 'Arial', fontSize: 18, color: '16212B', valign: 'middle', fit: 'shrink' });
           if (deux.length === 1) photoSur(s, deux[0], (W - 8.2) / 2, 1.85, 8.2, 4.6);
           else deux.forEach(function (x, k) { photoSur(s, x, 0.4 + k * 6.37, 1.85, 6.15, 4.6); });
         });
@@ -395,9 +395,12 @@
       var nombres = colsK.filter(function (k) { return !k.pct; });
 
       // 1. Points saillants
-      var s1 = nouvelle(p.court + ' – points saillants', coul, MZ ? c.ordre.length + ' zones ayant rapporté' : '');
+      // 10 points par diapositive au plus, pour garder une police lisible (numérotation continue)
       var ps = []; A.textes(R, 'saillants').forEach(function (t) { A.activites(t.t).forEach(function (l) { ps.push([avecZone ? t.zone + (multi ? ' (' + A.fr(t.date) + ')' : '') + ' : ' : '', l]); }); });
-      puces(s1, ps, 1.5, H - 2.2);
+      morceaux(ps, 10).forEach(function (part, i, all) {
+        var s1 = nouvelle(p.court + ' – points saillants' + (all.length > 1 ? ' (' + (i + 1) + '/' + all.length + ')' : ''), coul, MZ ? c.ordre.length + ' zones ayant rapporté' : '');
+        puces(s1, part, 1.5, H - 2.2, null, null, i * 10);
+      });
 
       // 2. Activités réalisées (avec leurs photos)
       activitesRealisees(p, coul, R, avecZone);
@@ -495,7 +498,7 @@
       var s6 = nouvelle(p.court + ' – défis et pistes de solution', coul);
       if (Df.length) tableau(s6, (MZ ? ['Zone'] : []).concat(['Défi / problème', 'Piste de solution', 'Délai']), Df.map(function (x) { return (MZ ? [x.zone] : []).concat([x.l.defi || '', x.l.solution || '', x.l.delai || '']); }),
         { couleur: coul, colW: MZ ? [1.7, 4.9, 4.9, 1.03] : [5.6, 5.6, 1.33], fs: 12, gauche: true });
-      else s6.addText('Aucun défi signalé dans ' + (MZ ? 'les rapports' : 'ce rapport') + '.', { x: 0.5, y: 1.6, w: W - 1, h: 0.6, fontFace: 'Arial', fontSize: 18, color: GRIS, italic: true });
+      else s6.addText('Aucun défi signalé dans ' + (MZ ? 'les rapports' : 'ce rapport') + '.', { x: 0.5, y: 1.6, w: W - 1, h: 0.6, fontFace: 'Arial', fontSize: 20, color: GRIS, italic: true });
 
       // 7. Activités planifiées pour le jour suivant
       var pla = []; R.forEach(function (r) { A.activites(((r.donnees || {}).textes || {}).planifiees).forEach(function (a) { pla.push(avecZone ? [r.zone + ' : ', a] : ['', a]); }); });
@@ -518,7 +521,7 @@
         x.internes.concat(x.continuite).forEach(function (i) { lq.push([x.r.zone, nomQ(x.r.pilier) + ' : ' + i.regle.lib, f1(i.a), f1(i.b), i.regle.grav === 'erreur' ? 'Incohérence' : 'À vérifier']); });
       });
       if (lq.length) tableau(sq, ['Zone', 'Contrôle', 'Valeur 1', 'Valeur 2', 'Statut'], lq, { colW: [1.7, 6.9, 1.0, 1.0, 1.93], fs: 11, gauche: true });
-      else sq.addText('✓ Aucune incohérence ni aucun écart entre piliers sur cette période.', { x: 0.5, y: 1.6, w: W - 1, h: 0.6, fontFace: 'Arial', fontSize: 18, color: '23804F' });
+      else sq.addText('✓ Aucune incohérence ni aucun écart entre piliers sur cette période.', { x: 0.5, y: 1.6, w: W - 1, h: 0.6, fontFace: 'Arial', fontSize: 20, color: '23804F' });
     }
     // Dernière diapositive : remerciements avec l'en-tête officiel
     if (merci) { var sm = P.addSlide(); sm.background = { color: 'FFFFFF' }; sm.addImage({ data: merci, x: 0, y: 0, w: W, h: W * 708 / 1263 }); }
