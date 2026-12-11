@@ -235,12 +235,12 @@
       }
       if (sec.grille) {
         var tb = el('table', { cls: 'g' }), hd = el('tr', {}, [el('th', { cls: 'l', text: '' })]);
-        sec.grille.colonnes.forEach(function (c) { hd.append(el('th', { text: c[1] })); });
+        sec.grille.colonnes.forEach(function (c) { hd.append(el('th', { text: D.libColLignes(sec.grille, sec.grille.lignes, c) })); });
         tb.append(el('thead', {}, [hd]));
         var bd = el('tbody');
         sec.grille.lignes.forEach(function (l) {
           var tr = el('tr', {}, [el('td', { cls: 'l', text: l[1] + (l[2] === 'stock' ? ' *' : '') })]);
-          sec.grille.colonnes.forEach(function (c) { var id = sec.id + '.' + l[0] + '.' + c[0]; var inp = inputNum(id, V[id]); inp.setAttribute('aria-label', l[1] + ' – ' + c[1]); tr.append(el('td', {}, [inp])); });
+          sec.grille.colonnes.forEach(function (c) { var id = sec.id + '.' + l[0] + '.' + c[0]; var inp = inputNum(id, V[id]); inp.setAttribute('aria-label', l[1] + ' – ' + D.libCol(sec.grille, l, c)); tr.append(el('td', {}, [inp])); });
           bd.append(tr);
         });
         tb.append(bd); body.append(el('div', { cls: 'gwrap' }, [tb]));
@@ -677,7 +677,7 @@
       }
       if (sec.grille) {
         var g = sec.grille, lg = g.lignes.filter(function (l) { return g.colonnes.some(function (k) { return V[sec.id + '.' + l[0] + '.' + k[0]] != null; }); });
-        if (lg.length) bloc.push(el('div', { cls: 'tw' }, [el('table', {}, [el('tr', {}, [el('th', { text: '' })].concat(g.colonnes.map(function (k) { return el('th', { text: k[1] }); })))]
+        if (lg.length) bloc.push(el('div', { cls: 'tw' }, [el('table', {}, [el('tr', {}, [el('th', { text: '' })].concat(g.colonnes.map(function (k) { return el('th', { text: D.libColLignes(g, lg, k) }); })))]
           .concat(lg.map(function (l) { return el('tr', {}, [el('td', { text: l[1] })].concat(g.colonnes.map(function (k) { return el('td', { cls: 'n', text: nb(V[sec.id + '.' + l[0] + '.' + k[0]]) }); }))); })))]));
       }
       if (sec.liste && (LI[sec.id] || []).length) {

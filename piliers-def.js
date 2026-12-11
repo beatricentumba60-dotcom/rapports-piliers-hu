@@ -19,8 +19,8 @@
   var PROVINCE = 'Coordination provinciale';
   var HORS = 'Hors province';
 
-  var VD = [['v', 'Vivants'], ['d', 'Décès']];
-  var CS = [['c', 'Confirmés'], ['s', 'Suspects']];
+  var VD = [['v', 'Vivants', 'Vivantes'], ['d', 'Décès']];
+  var CS = [['c', 'Confirmés', 'Confirmées'], ['s', 'Suspects', 'Suspectes']];
   var r = function (a, b) { return a == null || !b ? null : a / b; };
   var s = function () { var t = 0; for (var i = 0; i < arguments.length; i++) t += arguments[i] || 0; return t; };
 
@@ -32,7 +32,7 @@
         { id: 'cas2', titre: 'Précisions sur les cas', champs: [
           ['conf_contact', 'dont contacts connus et suivis'], ['enf5', 'dont enfants de moins de 5 ans'],
           ['as_conf', 'dont agents de santé (PPL)'], ['dc_comm', 'Décès communautaires', 'sum', true]] },
-        { id: 'al', titre: 'Situation des alertes', grille: { somme: true,
+        { id: 'al', titre: 'Situation des alertes', grille: { somme: true, genre: 'f',
           lignes: [['rep', 'Report : alertes non vérifiées la veille', 'stock'], ['nouv', 'Nouvelles alertes reçues', 'sum', true],
             ['val', 'Vérifiées et validées (cas suspects)', 'sum', true], ['nval', 'Vérifiées et non validées']],
           colonnes: VD } },
@@ -40,7 +40,7 @@
           ['rep_susp', 'Report : suspects non transférés la veille', 'stock'],
           ['transf', 'Suspects investigués et transférés au CT/CTE', 'sum', true],
           ['ntransf', 'Suspects non investigués / non transférés', 'sum', true]] },
-        { id: 'src', titre: 'Sources des alertes', grille: { somme: true,
+        { id: 'src', titre: 'Sources des alertes', grille: { somme: true, genre: 'f',
           lignes: [['ess', 'ESS / recherche passive'], ['act', 'Recherche active'], ['comm', 'Communauté'], ['poe', 'PoE / PoC']], colonnes: VD } },
         { id: 'ra', titre: 'Recherche active', champs: [
           ['ra_dossiers', 'Dossiers / registres examinés'], ['ra_alertes', 'Alertes détectées dans les ESS'],
@@ -50,8 +50,8 @@
         { id: 'sites', titre: 'Sites de recherche active', grille: {
           lignes: [['hgr', 'Hôpital général de référence'], ['ch', 'Centre hospitalier / médical'], ['cs', 'Centre de santé'],
             ['labo', 'Laboratoire'], ['ps', 'Poste de santé'], ['disp', 'Dispensaire'], ['trad', 'Tradipraticiens'],
-            ['priere', 'Maisons de prière'], ['pharma', 'Pharmacies']],
-          colonnes: [['plan', 'Planifiés'], ['vis', 'Visités']] } },
+            ['priere', 'Maisons de prière', null, false, 'f'], ['pharma', 'Pharmacies', null, false, 'f']],
+          colonnes: [['plan', 'Planifiés', 'Planifiées'], ['vis', 'Visités', 'Visitées']] } },
         { id: 'ct', titre: 'Suivi des contacts', champs: [
           ['ct_rep', 'Report (contacts en suivi la veille)', 'stock'], ['ct_nouv', 'Nouveaux contacts listés', 'sum', true],
           ['ct_vus', 'Contacts vus', 'sum', true], ['ct_sortis', 'Sortis (21 jours terminés)'], ['ct_susp', 'Devenus suspects', 'sum', true],
@@ -79,8 +79,8 @@
         { id: 'lits', titre: 'Lits montés', grille: { somme: true, lignes: [['lits', 'Lits montés', 'stock']], colonnes: CS } },
         { id: 'mv', titre: 'Mouvements des malades', grille: { somme: true,
           lignes: [['rep', 'Reports (veille)', 'stock'], ['adm', 'Nouvelles admissions', 'sum', true], ['adm_ppl', 'dont PPL admis'],
-            ['hosp', 'Hospitalisés (cas actifs) en fin de journée', 'stock', true], ['fe', 'dont femmes enceintes', 'stock'],
-            ['fa', 'dont femmes allaitantes', 'stock'], ['m5', 'dont enfants < 5 ans', 'stock']], colonnes: CS } },
+            ['hosp', 'Hospitalisés (cas actifs) en fin de journée', 'stock', true], ['fe', 'dont femmes enceintes', 'stock', false, 'f'],
+            ['fa', 'dont femmes allaitantes', 'stock', false, 'f'], ['m5', 'dont enfants < 5 ans', 'stock']], colonnes: CS } },
         { id: 'prel', titre: 'Laboratoire au CTE', champs: [['prel', 'Prélèvements réalisés sur les nouveaux admis (suspects)']] },
         { id: 'so', titre: 'Sorties', grille: { somme: true,
           lignes: [['gueris', 'Guéris', 'sum', true], ['nc', 'Sortis non-cas'], ['dec', 'Décès', 'sum', true], ['dec24', 'dont décès < 24 h après admission'],
@@ -116,9 +116,9 @@
       id: 'crec', nom: 'Communication des risques et engagement communautaire', court: 'CREC', couleur: '#b97700', niveau: 'zone',
       sections: [
         { id: 'ind', titre: 'Indicateurs clés', grille: {
-          lignes: [['al_comm', 'Alertes communautaires notifiées', 'sum', true], ['al_dec', 'Alertes décès', 'sum', true],
+          lignes: [['al_comm', 'Alertes communautaires notifiées', 'sum', true, 'f'], ['al_dec', 'Alertes décès', 'sum', true, 'f'],
             ['feed', 'Feedbacks / infodémie', 'sum', true], ['inc', 'Incidents communautaires', 'sum', true], ['ref', 'Cas référés']],
-          colonnes: [['recus', 'Reçus'], ['res', 'Résolus (48 h)']] } },
+          colonnes: [['recus', 'Reçus', 'Reçues'], ['res', 'Résolus (48 h)', 'Résolues (48 h)']] } },
         { id: 'eng', titre: 'Engagement communautaire', grille: {
           lignes: [['caus', 'Causeries éducatives'], ['masse', 'Activités de masse'], ['vad', 'Visites à domicile'],
             ['plaid', 'Plaidoyers'], ['radio', 'Émissions radio']],
@@ -141,9 +141,9 @@
       sections: [
         { id: 'g', titre: 'Situation du jour', champs: [['cas_jour', 'Cas confirmés du jour pris en charge par la PCI'], ['ppl_inf', 'PPL infectés (nouveaux)', 'sum', true]] },
         { id: 'ac', titre: 'Activités autour des cas', grille: {
-          lignes: [['ring', 'Rings', 'sum', true], ['men', 'Ménages', 'sum', true], ['ess', 'ESS', 'sum', true], ['egl', 'Églises'],
-            ['eco', 'Écoles'], ['mar', 'Marchés'], ['aut', 'Autres lieux publics']],
-          colonnes: [['cib', 'Cibles'], ['dec', 'Décontaminés / ouverts'], ['kit', 'Kits remis']] } },
+          lignes: [['ring', 'Rings', 'sum', true], ['men', 'Ménages', 'sum', true], ['ess', 'ESS', 'sum', true], ['egl', 'Églises', null, false, 'f'],
+            ['eco', 'Écoles', null, false, 'f'], ['mar', 'Marchés'], ['aut', 'Autres lieux publics']],
+          colonnes: [['cib', 'Cibles'], ['dec', 'Décontaminés / ouverts', 'Décontaminées / ouvertes'], ['kit', 'Kits remis']] } },
         { id: 'ess', titre: 'Autres activités dans les ESS', champs: [
           ['as', 'Aires de santé couvertes'], ['ess_vis', 'ESS visités'], ['ess_eval', 'ESS évalués (scorecard)'],
           ['brief', 'Prestataires briefés'], ['triage', 'Unités de triage fonctionnelles', 'stock'], ['ess_kits', 'ESS dotés en kits PCI']] },
@@ -164,7 +164,7 @@
       sections: [
         { id: 'pts', titre: 'Données par PoE / PoC', liste: { colonnes: [
           ['nom', 'PoE / PoC', 'texte'], ['fonc', 'Fonctionnel sans interruption', 'choix', ['Oui', 'Non']],
-          ['pass_m', 'Passés (H)', 'n'], ['pass_f', 'Passés (F)', 'n'], ['scr_m', 'Screenés (H)', 'n'], ['scr_f', 'Screenés (F)', 'n'],
+          ['pass_m', 'Passés (H)', 'n'], ['pass_f', 'Passées (F)', 'n'], ['scr_m', 'Screenés (H)', 'n'], ['scr_f', 'Screenées (F)', 'n'],
           ['ref_scr', 'Refus screening', 'n'], ['lave', 'Mains lavées', 'n'], ['ref_lave', 'Refus lavage', 'n'],
           ['sens', 'Sensibilisés', 'n'], ['al_v', 'Alertes vivantes', 'n'], ['al_c', 'Corps sans vie', 'n']] } },
         { id: 'al', titre: 'Suivi des alertes', champs: [
@@ -290,6 +290,14 @@
     'Wamba': ['Salisa', 'Mutowamba', 'Bombombi', 'PK18'], 'Boma Mangbetu': ['Bangwene'], 'Pawa': ['Bolebole']
   };
 
+  /* Accord des libellés de colonne d'une grille avec le nom de la ligne.
+     Colonne : [id, libellé, libellé au féminin (facultatif)] ; ligne : [id, libellé, agg, cle, genre] avec genre 'f' ou 'm'.
+     La grille peut porter genre: 'f' (toutes ses lignes au féminin sauf indication contraire). */
+  function estFem(g, l) { return l[4] === 'f' || (g && g.genre === 'f' && l[4] !== 'm'); }
+  function libCol(g, l, c) { return c[2] && estFem(g, l) ? c[2] : c[1]; }
+  // En-tête ou légende commune à plusieurs lignes : féminin seulement si toutes les lignes sont féminines
+  function libColLignes(g, lignes, c) { return c[2] && lignes.length && lignes.every(function (l) { return estFem(g, l); }) ? c[2] : c[1]; }
+
   /* Liste à plat des champs numériques d'un pilier : { id, lib, sec, agg, cle } */
   function champs(p) {
     var out = [];
@@ -297,7 +305,7 @@
       (sec.champs || []).forEach(function (c) { out.push({ id: c[0], lib: c[1], sec: sec, agg: c[2] || 'sum', cle: !!c[3] }); });
       if (sec.grille) sec.grille.lignes.forEach(function (l) {
         sec.grille.colonnes.forEach(function (c) {
-          out.push({ id: sec.id + '.' + l[0] + '.' + c[0], lib: l[1] + ' – ' + c[1], sec: sec, agg: l[2] || 'sum', cle: !!l[3], ligne: l, col: c });
+          out.push({ id: sec.id + '.' + l[0] + '.' + c[0], lib: l[1] + ' – ' + libCol(sec.grille, l, c), sec: sec, agg: l[2] || 'sum', cle: !!l[3], ligne: l, col: c });
         });
       });
       if (sec.liste) sec.liste.colonnes.forEach(function (c) {
@@ -345,7 +353,7 @@
   function aires(zone) { return (AIRES[zone] || []).map(function (a) { return a[0]; }); }
   function populationAire(zone, aire) { var a = (AIRES[zone] || []).find(function (x) { return x[0] === aire; }); return a ? a[1] : null; }
 
-  var api = { ZONES: ZONES, PROVINCE: PROVINCE, HORS: HORS, PILIERS: PILIERS, POINTS: POINTS, COMMUN_DEBUT: COMMUN_DEBUT, COMMUN_FIN: COMMUN_FIN, AIRES: AIRES, aires: aires, populationAire: populationAire,
+  var api = { estFem: estFem, libCol: libCol, libColLignes: libColLignes, ZONES: ZONES, PROVINCE: PROVINCE, HORS: HORS, PILIERS: PILIERS, POINTS: POINTS, COMMUN_DEBUT: COMMUN_DEBUT, COMMUN_FIN: COMMUN_FIN, AIRES: AIRES, aires: aires, populationAire: populationAire,
     champs: champs, pilier: pilier, sections: sections, sectionsDepart: sectionsDepart, zonesPour: zonesPour };
   if (typeof module !== 'undefined' && module.exports) module.exports = api;
   else root.PILIERS_DEF = api;

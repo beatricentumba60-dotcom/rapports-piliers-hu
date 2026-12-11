@@ -106,7 +106,7 @@
       if (sec.grille) sec.grille.lignes.forEach(function (l) {
         if (!l[3]) return;
         if (sec.grille.somme) out.push({ lib: l[1], ids: sec.grille.colonnes.map(function (c) { return sec.id + '.' + l[0] + '.' + c[0]; }), stock: l[2] === 'stock' });
-        else sec.grille.colonnes.forEach(function (c) { out.push({ lib: l[1] + ' – ' + c[1], ids: [sec.id + '.' + l[0] + '.' + c[0]], stock: l[2] === 'stock' }); });
+        else sec.grille.colonnes.forEach(function (c) { out.push({ lib: l[1] + ' – ' + D.libCol(sec.grille, l, c), ids: [sec.id + '.' + l[0] + '.' + c[0]], stock: l[2] === 'stock' }); });
       });
     });
     (p.calculs || []).filter(function (k) { return k.cle && !k.avant; }).forEach(function (k) { out.push({ lib: k.lib, calc: k, pct: k.pct }); });

@@ -288,26 +288,39 @@
         else barres(s, ser, couleurs(coul, 4)[o.uneCouleur ? 0 : i % 4], Object.assign(opt, { fsCat: g.labels.length > 8 ? 10 : 12, horiz: o.horiz }));
       });
     }
-    // Tuiles de chiffres clés (6 par rangée)
+    // Tuiles de chiffres clés : 4 par rangée, même largeur pour toutes ; la dernière rangée incomplète est centrée.
+    // Tailles fixes calculées pour que tout soit lisible sans dépendre de l'ajustement automatique de PowerPoint.
+    // Jusqu'à 12 tuiles : 4 par rangée ; 13 à 15 : 5 par rangée (une seule diapositive) ; au-delà, diapositives équilibrées.
+    function decoupeTuiles(items) {
+      if (items.length <= 15) return [items];
+      var nd = Math.ceil(items.length / 12), par = Math.ceil(Math.ceil(items.length / nd) / 4) * 4;
+      return morceaux(items, par);
+    }
     function tuiles(s, items, y0, coul) {
-      morceaux(items, 6).forEach(function (rang, r) {
-        // k = [libellé, valeur du jour, cumul (facultatif)]
-        var cum = items.some(function (k) { return k.length > 2; }), th = cum ? 1.5 : 1.15, pas = th + 0.15;
-        var bw = (W - 0.8 - 0.15 * (rang.length - 1)) / Math.max(1, rang.length), y = y0 + r * pas;
+      var TUILES_RANG = items.length > 12 ? 5 : 4;
+      var cum = items.some(function (k) { return k.length > 2; }), th = cum ? 1.72 : 1.38, gap = 0.15, gapV = 0.12;
+      var bw = (W - 0.8 - gap * (TUILES_RANG - 1)) / TUILES_RANG;
+      // Une seule taille de libellé par diapositive, choisie d'après le libellé le plus long
+      var nbsp = function (t) { return String(t).replace(/(\d) (h|%|L)\b/g, '$1\u00a0$2').replace(/ \/ /g, '\u00a0/ '); };
+      var maxL = Math.max.apply(null, items.map(function (k) { return String(k[0]).length; })) * (TUILES_RANG === 5 ? 1.25 : 1);
+      var fsL = maxL > 70 ? 11 : maxL > 46 ? 12 : 14;
+      morceaux(items, TUILES_RANG).forEach(function (rang, r) {
+        // k = [libellé, valeur, cumul (facultatif)]
+        var y = y0 + r * (th + gapV), x0 = 0.4 + (TUILES_RANG - rang.length) * (bw + gap) / 2;
         rang.forEach(function (k, i) {
-          var x = 0.4 + i * (bw + 0.15);
+          var x = x0 + i * (bw + gap), lib = nbsp(k[0]), val = String(k[1]);
           s.addShape(P.ShapeType.roundRect, { x: x, y: y, w: bw, h: th, fill: { color: 'F1F4F5' }, line: { color: 'F1F4F5' }, rectRadius: 0.08 });
-          s.addText(k[1], { x: x, y: y + 0.05, w: bw, h: 0.6, fontFace: 'Arial', fontSize: 28, bold: true, color: coul, align: 'center' });
-          s.addText(k[0], { x: x + 0.05, y: y + 0.6, w: bw - 0.1, h: 0.5, fontFace: 'Arial', fontSize: 12, color: GRIS, align: 'center', valign: 'top', fit: 'shrink' });
+          s.addShape(P.ShapeType.rect, { x: x, y: y + 0.1, w: 0.06, h: th - 0.2, fill: { color: coul }, line: { color: coul } });
+          s.addText(val, { x: x + 0.1, y: y + 0.06, w: bw - 0.2, h: 0.56, fontFace: 'Arial', fontSize: val.length > 9 || (TUILES_RANG === 5 && val.length > 7) ? 24 : 30, bold: true, color: coul, align: 'center', valign: 'middle', margin: 0 });
+          s.addText(lib, { x: x + 0.15, y: y + 0.62, w: bw - 0.3, h: cum ? 0.66 : 0.68, fontFace: 'Arial', fontSize: fsL, color: '33414D', align: 'center', valign: 'middle', margin: 0 });
           if (cum) {
-            s.addShape(P.ShapeType.line, { x: x + 0.2, y: y + 1.1, w: bw - 0.4, h: 0, line: { color: 'D5DCE1', width: 0.75 } });
-            s.addText(k[2] == null ? '' : [{ text: 'Cumul : ', options: { color: GRIS } }, { text: k[2], options: { bold: true, color: '16212B' } }],
-              { x: x, y: y + 1.12, w: bw, h: 0.33, fontFace: 'Arial', fontSize: 14, align: 'center', valign: 'middle', fit: 'shrink' });
+            s.addShape(P.ShapeType.line, { x: x + 0.25, y: y + 1.32, w: bw - 0.5, h: 0, line: { color: 'D5DCE1', width: 0.75 } });
+            s.addText(k[2] == null ? '' : [{ text: /^situation/.test(k[2]) ? '' : 'Cumul : ', options: { color: GRIS } }, { text: k[2], options: { bold: !/^situation/.test(k[2]), italic: /^situation/.test(k[2]), color: /^situation/.test(k[2]) ? GRIS : '16212B' } }],
+              { x: x + 0.1, y: y + 1.35, w: bw - 0.2, h: 0.32, fontFace: 'Arial', fontSize: 13, align: 'center', valign: 'middle', margin: 0 });
           }
         });
       });
-      var cum0 = items.some(function (k) { return k.length > 2; });
-      return y0 + Math.ceil(items.length / 6) * ((cum0 ? 1.5 : 1.15) + 0.15);
+      return y0 + Math.ceil(items.length / TUILES_RANG) * (th + gapV);
     }
 
     /* Activités réalisées : chaque activité avec ses photos sur la même diapositive */
@@ -408,7 +421,7 @@
       // 3. Indicateurs clés : tous les chiffres, puis les graphiques (aires de santé ou zones)
       // Cumul toujours présenté : depuis le début de l'épidémie, valeurs de départ comprises (sauf si la période est déjà le cumul)
       var cC = f.cumul ? null : A.consolider(rapports, p, { debut: '2000-01-01', fin: f.fin, zones: f.zones || [], cumul: true });
-      if (colsK.length) morceaux(colsK, 18).forEach(function (part, i, all) {
+      if (colsK.length) decoupeTuiles(colsK).forEach(function (part, i, all) {
         var sk = nouvelle(p.court + ' – indicateurs clés' + (all.length > 1 ? ' (' + (i + 1) + '/' + all.length + ')' : ''), coul,
           MZ ? 'Total des ' + c.ordre.length + ' zones' : '');
         tuiles(sk, part.map(function (k) {
@@ -466,7 +479,7 @@
           var lg = g.lignes.filter(function (l) { return g.colonnes.some(function (k) { return V[sec.id + '.' + l[0] + '.' + k[0]] != null; }); });
           if (!lg.length) return;
           var s2 = nouvelle(p.court + ' – ' + sec.titre, coul, [MZ ? 'Total des zones' : '', lg.some(function (l) { return l[2] === 'stock'; }) ? '* situation en fin de journée' : ''].filter(Boolean).join(' · '));
-          barres(s2, g.colonnes.map(function (k) { return { name: k[1], labels: lg.map(function (l) { return court(l[1], 60) + (l[2] === 'stock' ? ' *' : ''); }), values: lg.map(function (l) { return z0(V[sec.id + '.' + l[0] + '.' + k[0]]); }) }; }), coul, { horiz: lg.length > 5 });
+          barres(s2, g.colonnes.map(function (k) { return { name: D.libColLignes(g, lg, k), labels: lg.map(function (l) { return court(l[1], 60) + (l[2] === 'stock' ? ' *' : ''); }), values: lg.map(function (l) { return z0(V[sec.id + '.' + l[0] + '.' + k[0]]); }) }; }), coul, { horiz: lg.length > 5 });
         } else if (sec.liste) {
           var L = A.lignesListe(R, sec.id); if (!L.length) return;
           var lc2 = sec.liste.colonnes;
